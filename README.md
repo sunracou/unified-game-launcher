@@ -3,10 +3,11 @@
 A graphical library that lets you organize your Windows and Linux games and launch them easily with their corresponding settings. The entries are fully customizable. It provides quick access to several essential utilities for managing the Wine environment (requires WineHQ) and for screen recording (requires SimpleScreenRecorder). Supports Debug mode and Game mode.
 
 ### System ###
-Linux
+Linux compatible GTK 3.24.38 - Python 3.11.2
 
 ### Distributions ###
 Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
+
 
 # Copyright (C) 2026
 
