@@ -1,4 +1,9 @@
-UNIVERSAL GAME LAUNCHER
+UNIVERSAL GAME LAUNCHER (UGL)
+
+2.0.0
+
+Add a field named “Run with Gamemode” to the GameDialog with a checkbox; if checked, the game command is updated and the game is launched (run) with "gamemoderun" option (require Feral GameMode)
+
 
 1.9.9
 

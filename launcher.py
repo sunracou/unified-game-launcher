@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Universal Game Launcher
-# Version 1.9.9
+# Version 2.0.0
 #
 # Copyright (C) 2026
 #
@@ -58,7 +58,7 @@ def N_(s): return s    # marks a string for extraction; translate it later with 
 # About information (shown in Tools > Options > About)
 # NOTE: replace the URLs below with the real ones of your project.
 APP_NAME="Universal Game Launcher"
-APP_VERSION="1.9.9"
+APP_VERSION="2.0.0"
 APP_DESCRIPTION=N_("Universal Game Launcher for Linux is a free and open-source game library. "
                      "The launcher allows you to group your Windows and Linux games into a graphic library "
                      "and launch them with the associated Wine configurations.")
@@ -70,7 +70,7 @@ APP_SUPPORT_URL="https://www.linfire.fr/ugl/#troubleshooting"
 APP_UPDATE_URL="https://www.linfire.fr/ugl/version/latest.json"
 
 def parse_version(v):
-    """'1.9.9' -> (1, 9, 9) ; used to compare versions."""
+    """'2.0.0' -> (2, 0, 0) ; used to compare versions."""
     return tuple(int(x) for x in re.findall(r"\d+",str(v))[:4])
 
 def fetch_latest_version():
@@ -80,6 +80,9 @@ def fetch_latest_version():
 
 # Default command
 DEFAULT_CMD='sh -c "cd ~/.wine/drive_c/GAMEFOLDER && wine GAME.exe"'
+
+# "Run with Gamemode": the command is prefixed with gamemoderun
+GAMEMODE_RE=re.compile(r"^\s*gamemoderun(\s+|$)")
 
 # Terminal emulators supported for "Debug mode": (executable, arguments placed before the command)
 TERMINALS=[
@@ -175,7 +178,25 @@ class GameDialog(Gtk.Dialog):
             s=getattr(parent,"settings",DEFAULT_SETTINGS)
             self.entries["command"].set_text(s["command"])
             self.entries["prefix"].set_text(os.path.expanduser(s["prefix"]))
+        # Run with Gamemode: the checkbox state always mirrors the Command field
+        self.default_cmd=getattr(parent,"settings",DEFAULT_SETTINGS)["command"]
+        grid.attach(Gtk.Label(label=_("Game mode"),xalign=0),0,len(fields)+1,1,1)
+        self.gamemode_check=Gtk.CheckButton(label=_("Run with Feral Gamemode"))
+        self.gamemode_check.set_tooltip_text(_("Run the command with « gamemoderun ». Requires Feral GameMode to be installed"))
+        grid.attach(self.gamemode_check,1,len(fields)+1,1,1)
+        self.gamemode_check.set_active(bool(GAMEMODE_RE.match(self.entries["command"].get_text())))
+        self.gamemode_check.connect("toggled",self.toggle_gamemode)
+        self.entries["command"].connect("changed",self.sync_gamemode)
         self.show_all()
+    def toggle_gamemode(self, check):
+        entry=self.entries["command"]
+        cmd=entry.get_text()
+        enabled=check.get_active()
+        if enabled == bool(GAMEMODE_RE.match(cmd)): return   # already up to date
+        if enabled: entry.set_text("gamemoderun " + (cmd.strip() or GAMEMODE_RE.sub("",self.default_cmd)))
+        else: entry.set_text(GAMEMODE_RE.sub("",cmd))
+    def sync_gamemode(self, entry):
+        self.gamemode_check.set_active(bool(GAMEMODE_RE.match(entry.get_text())))
     def choose_cover(self, button, entry):
         dialog=Gtk.FileChooserDialog(
             title=_("Select a cover image"),
@@ -205,7 +226,9 @@ class GameDialog(Gtk.Dialog):
             path=dialog.get_filename()
             directory=os.path.dirname(path) or "."
             filename=os.path.basename(path)
-            entry.set_text('sh -c "cd %s && wine %s"' % (shlex.quote(directory), shlex.quote(filename)))
+            cmd='sh -c "cd %s && wine %s"' % (shlex.quote(directory), shlex.quote(filename))
+            if self.gamemode_check.get_active(): cmd="gamemoderun " + cmd   # keep Gamemode enabled
+            entry.set_text(cmd)
         dialog.destroy()
 
     def get_game(self):

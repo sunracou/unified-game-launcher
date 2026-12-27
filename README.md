@@ -1,6 +1,9 @@
 # Universal Game Launcher
 
-A simple GTK3 launcher that lets you organize your Windows and Linux games into a graphical library and launch them using the corresponding Wine configurations.
+A graphical library that lets you organize your Windows and Linux games and launch them easily with their corresponding settings. The entries are fully customizable. It provides quick access to several essential utilities for managing the Wine environment (requires WineHQ) and for screen recording (requires SimpleScreenRecorder). Supports Debug mode and Game mode.
+
+System : Linux
+Distributions : Debian - Ubuntu - Linux Mint - ArchLinux - Fedora - openSUSE
 
 # Copyright (C) 2026
 
@@ -44,3 +47,25 @@ cd universal-game-launcher_linux_1.9.9
 chmod +x uninstall.sh
 ./uninstall.sh
 ```
+
+
+## Additional features
+
+### WineHQ
+Debian/Ubuntu
+```bash
+sudo apt update && sudo apt install --install-recommends winehq-stable
+```
+
+### SimpleScreenRecorder
+Debian/Ubuntu
+```bash
+sudo apt update && sudo apt install simplescreen recorder
+```
+
+### Feral GameMode
+Debian/Ubuntu
+```bash
+sudo apt update && sudo apt install gamemode
+```
+
