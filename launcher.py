@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Universal Game Launcher
-# Version 2.0.0
+# Version 2.0.1
 #
 # Copyright (C) 2026
 #
@@ -20,7 +20,13 @@
 #
 import gi, os, sys, re, gettext, json, subprocess, shlex, uuid, shutil, threading, urllib.request
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk, Gdk, Gio, GLib, GdkPixbuf
+from gi.repository import GLib
+# Identifiant de l'application : doit être défini AVANT l'import de Gtk et correspondre
+# au nom du fichier .desktop (ugl.desktop).
+APP_ID="ugl"
+ICON_NAME="ugl_icon_256"
+GLib.set_prgname(APP_ID)
+from gi.repository import Gtk, Gdk, Gio, GdkPixbuf
 
 def _center_add(container, widget):
     """Remplace Gtk.Alignment.new(0.5,0.5,0,0) (déprécié) : centre le widget dans le conteneur."""
@@ -58,14 +64,14 @@ def N_(s): return s    # marks a string for extraction; translate it later with 
 # About information (shown in Tools > Options > About)
 # NOTE: replace the URLs below with the real ones of your project.
 APP_NAME="Universal Game Launcher"
-APP_VERSION="2.0.0"
+APP_VERSION="2.0.1"
 APP_DESCRIPTION=N_("Universal Game Launcher for Linux is a free and open-source game library. "
                      "The launcher allows you to group your Windows and Linux games into a graphic library "
                      "and launch them with the associated Wine configurations.")
-APP_WEBSITE="https://www.linfire.fr/ugl/"
+APP_WEBSITE="https://github.com/sunracou/universal-game-launcher"
 APP_LICENSE_URL="https://www.gnu.org/licenses/gpl-3.0.html"
 APP_AUTHORS_URL="https://github.com/sunracou"
-APP_SUPPORT_URL="https://www.linfire.fr/ugl/#troubleshooting"
+APP_SUPPORT_URL="https://github.com/sunracou/universal-game-launcher/issues"
 # Expected answer of APP_UPDATE_URL: a JSON document such as {"version": "1.9.7"}
 APP_UPDATE_URL="https://www.linfire.fr/ugl/version/latest.json"
 
@@ -387,6 +393,15 @@ class SettingsDialog(Gtk.Dialog):
     def parent_message(self,msg):
         md=Gtk.MessageDialog(transient_for=self,flags=0,message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.OK,text=msg); md.run(); md.destroy()
 
+def set_app_icon():
+    """Icône des fenêtres : celle du thème si elle est installée, sinon celle des sources (icon/)."""
+    if Gtk.IconTheme.get_default().has_icon(ICON_NAME):
+        Gtk.Window.set_default_icon_name(ICON_NAME); return
+    path=os.path.join(os.path.dirname(os.path.realpath(__file__)),"icon",ICON_NAME+".png")
+    if os.path.isfile(path):
+        Gtk.Window.set_default_icon_from_file(path); return
+    Gtk.Window.set_default_icon_name("applications-games")
+
 class MainWindow(Gtk.Window):
     def __init__(self):
         super().__init__(title=APP_NAME,default_width=900,default_height=600)
@@ -592,4 +607,4 @@ class MainWindow(Gtk.Window):
         except Exception as e:
             md=Gtk.MessageDialog(transient_for=self,flags=0,message_type=Gtk.MessageType.ERROR,buttons=Gtk.ButtonsType.OK,text=str(e)); md.run(); md.destroy()
 
-if __name__=="__main__": MainWindow(); Gtk.main()
+if __name__=="__main__": set_app_icon(); MainWindow(); Gtk.main()

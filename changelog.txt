@@ -1,5 +1,11 @@
 UNIVERSAL GAME LAUNCHER (UGL)
 
+2.0.1
+
+Added support for displaying the icon in the taskbar
+Update the icon size
+
+
 2.0.0
 
 Add a field named “Run with Gamemode” to the GameDialog with a checkbox; if checked, the game command is updated and the game is launched (run) with "gamemoderun" option (require Feral GameMode)
