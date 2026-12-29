@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Universal Game Launcher
-# Version 2.0.1
+# Version 2.0.2
 #
 # Copyright (C) 2026
 #
@@ -18,7 +18,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-import gi, os, sys, re, gettext, json, subprocess, shlex, uuid, shutil, threading, urllib.request
+import gi, os, sys, re, gettext, json, subprocess, shlex, uuid, shutil, threading, urllib.request, unicodedata
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib
 # Identifiant de l'application : doit être défini AVANT l'import de Gtk et correspondre
@@ -64,7 +64,7 @@ def N_(s): return s    # marks a string for extraction; translate it later with 
 # About information (shown in Tools > Options > About)
 # NOTE: replace the URLs below with the real ones of your project.
 APP_NAME="Universal Game Launcher"
-APP_VERSION="2.0.1"
+APP_VERSION="2.0.2"
 APP_DESCRIPTION=N_("Universal Game Launcher for Linux is a free and open-source game library. "
                      "The launcher allows you to group your Windows and Linux games into a graphic library "
                      "and launch them with the associated Wine configurations.")
@@ -89,6 +89,37 @@ DEFAULT_CMD='sh -c "cd ~/.wine/drive_c/GAMEFOLDER && wine GAME.exe"'
 
 # "Run with Gamemode": the command is prefixed with gamemoderun
 GAMEMODE_RE=re.compile(r"^\s*gamemoderun(\s+|$)")
+
+# "Run with GE-Proton": "wine GAME.exe" becomes "GAMEID=... PROTONPATH=GE-Proton umu-run GAME.exe".
+# WINEPREFIX is not written in the command: launch() already exports it from the "Wine prefix" field.
+PROTON_ENV="GAMEID=umu-default PROTONPATH=GE-Proton "
+PROTON_RE=re.compile(r"\bPROTONPATH=GE-Proton\S*\s.*\bumu-run\b")
+# "wine" only where it starts a command (not inside a path), after optional VAR=value assignments
+WINE_RE=re.compile(r'''((?:^\s*|&&\s*|;\s*|sh -c "\s*)(?:gamemoderun\s+)?(?:\w+=\S*\s+)*)wine(?=\s)''')
+
+def set_proton(cmd, enabled):
+    """Switch a launch command between wine and umu-run with GE-Proton."""
+    if enabled == bool(PROTON_RE.search(cmd)): return cmd
+    if enabled: return WINE_RE.sub(lambda m: m.group(1)+PROTON_ENV+"umu-run", cmd, count=1)
+    cmd=re.sub(r"\bGAMEID=umu-default\s+","",cmd)
+    cmd=re.sub(r"\bPROTONPATH=GE-Proton\S*\s+","",cmd)
+    return re.sub(r"\bumu-run(?=\s)","wine",cmd,count=1)
+
+# Dedicated Wine prefix for each GE-Proton game, so that Proton never modifies ~/.wine
+PROTON_PREFIX_DIR=os.path.expanduser("~/.local/share/protonprefixes")
+# inline assignment that would override the "Wine prefix" field and point Proton back to ~/.wine
+HOME_WINEPREFIX_RE=re.compile(r'''\bWINEPREFIX=\\?["']?(?:\$HOME|\$\{HOME\}|~)/\.wine/?\\?["']?\s+''')
+
+def proton_prefix(name):
+    """~/.local/share/protonprefixes/<game-name>"""
+    text="".join(c for c in unicodedata.normalize("NFKD",name.lower()) if not unicodedata.combining(c))
+    slug=re.sub(r"[\W_]+","-",text).strip("-") or "game"
+    return os.path.join(PROTON_PREFIX_DIR,slug)
+
+def ensure_proton_prefix(cmd, prefix):
+    """Create the prefix folder of a GE-Proton game if it does not exist yet."""
+    if prefix and PROTON_RE.search(cmd):
+        os.makedirs(os.path.expanduser(prefix), exist_ok=True)
 
 # Terminal emulators supported for "Debug mode": (executable, arguments placed before the command)
 TERMINALS=[
@@ -193,6 +224,24 @@ class GameDialog(Gtk.Dialog):
         self.gamemode_check.set_active(bool(GAMEMODE_RE.match(self.entries["command"].get_text())))
         self.gamemode_check.connect("toggled",self.toggle_gamemode)
         self.entries["command"].connect("changed",self.sync_gamemode)
+        # Run with GE-Proton: same principle, for umu-run
+        grid.attach(Gtk.Label(label=_("GE-Proton"),xalign=0),0,len(fields)+2,1,1)
+        self.proton_check=Gtk.CheckButton(label=_("Run with GE-Proton"))
+        self.proton_check.set_tooltip_text(_("Run the game with « umu-run » instead of « wine ». Requires umu-launcher to be installed"))
+        grid.attach(self.proton_check,1,len(fields)+2,1,1)
+        # prefix to restore when GE-Proton is unchecked (saved with the game)
+        self.previous_prefix=game.get("prefix_before_proton") if game else None
+        self.auto_prefix=None   # prefix filled in by this dialog: follows the game name
+        self.proton_active=False
+        command=self.entries["command"].get_text()
+        prefix=self.entries["prefix"].get_text().strip()
+        wine_prefixes=("",os.path.expanduser("~/.wine"),os.path.expanduser(getattr(parent,"settings",DEFAULT_SETTINGS)["prefix"]))
+        if game and PROTON_RE.search(command) and os.path.expanduser(prefix).rstrip("/") not in wine_prefixes:
+            self.proton_active=True   # existing GE-Proton game with its own prefix: keep it
+        self.sync_proton(self.entries["command"])   # moves a GE-Proton game away from ~/.wine
+        self.entries["name"].connect("changed",self.rename_prefix)
+        self.proton_check.connect("toggled",self.toggle_proton)
+        self.entries["command"].connect("changed",self.sync_proton)
         self.show_all()
     def toggle_gamemode(self, check):
         entry=self.entries["command"]
@@ -203,6 +252,42 @@ class GameDialog(Gtk.Dialog):
         else: entry.set_text(GAMEMODE_RE.sub("",cmd))
     def sync_gamemode(self, entry):
         self.gamemode_check.set_active(bool(GAMEMODE_RE.match(entry.get_text())))
+    def toggle_proton(self, check):
+        entry=self.entries["command"]
+        cmd=entry.get_text()
+        enabled=check.get_active()
+        if enabled == bool(PROTON_RE.search(cmd)): return   # already up to date
+        if enabled and not cmd.strip(): cmd=self.default_cmd
+        entry.set_text(set_proton(cmd,enabled))
+    def sync_proton(self, entry):
+        cmd=entry.get_text()
+        active=bool(PROTON_RE.search(cmd))
+        self.proton_check.set_active(active)
+        if cmd.strip(): self.update_proton_prefix(active)
+        # greyed out when the command has no "wine" to replace (native game, other launcher...)
+        self.proton_check.set_sensitive(active or not cmd.strip() or bool(WINE_RE.search(cmd)))
+    def update_proton_prefix(self, active):
+        if active == self.proton_active: return
+        self.proton_active=active
+        entry=self.entries["prefix"]
+        current=entry.get_text().strip()
+        in_proton_dir=os.path.expanduser(current).startswith(PROTON_PREFIX_DIR+os.sep)
+        if active:
+            if in_proton_dir: return
+            self.previous_prefix=current
+            self.auto_prefix=proton_prefix(self.entries["name"].get_text())
+            entry.set_text(self.auto_prefix)
+        else:
+            if self.previous_prefix is not None: entry.set_text(self.previous_prefix)
+            elif in_proton_dir:
+                settings=getattr(self.get_transient_for(),"settings",DEFAULT_SETTINGS)
+                entry.set_text(os.path.expanduser(settings["prefix"]))
+            self.previous_prefix=self.auto_prefix=None
+    def rename_prefix(self, name_entry):
+        entry=self.entries["prefix"]
+        if self.proton_active and self.auto_prefix and entry.get_text()==self.auto_prefix:
+            self.auto_prefix=proton_prefix(name_entry.get_text())
+            entry.set_text(self.auto_prefix)
     def choose_cover(self, button, entry):
         dialog=Gtk.FileChooserDialog(
             title=_("Select a cover image"),
@@ -233,6 +318,7 @@ class GameDialog(Gtk.Dialog):
             directory=os.path.dirname(path) or "."
             filename=os.path.basename(path)
             cmd='sh -c "cd %s && wine %s"' % (shlex.quote(directory), shlex.quote(filename))
+            if self.proton_check.get_active(): cmd=set_proton(cmd,True)   # keep GE-Proton enabled
             if self.gamemode_check.get_active(): cmd="gamemoderun " + cmd   # keep Gamemode enabled
             entry.set_text(cmd)
         dialog.destroy()
@@ -240,6 +326,9 @@ class GameDialog(Gtk.Dialog):
     def get_game(self):
         g={k:e.get_text().strip() for k,e in self.entries.items()}
         g["debug"]=self.debug_check.get_active()
+        proton=bool(PROTON_RE.search(g["command"]))
+        if proton: g["command"]=HOME_WINEPREFIX_RE.sub("",g["command"])
+        g["prefix_before_proton"]=self.previous_prefix if proton else None
         return g
 
 # Options
@@ -566,16 +655,19 @@ class MainWindow(Gtk.Window):
                 box.pack_start(title,False,False,0)
                 b=Gtk.Button(label=_("Run")); b.connect("clicked",self.launch,g); box.pack_start(b,False,False,0); child.add(box); self.grid.add(child)
         self.list.show_all(); self.grid.show_all(); self.stack.set_visible_child_name(self.view_mode)
+    def create_prefix(self,g):
+        try: ensure_proton_prefix(g["command"],g.get("prefix"))
+        except OSError: pass   # reported by launch()
     def add_game(self,*args):
         d=GameDialog(self); r=d.run()
         if r==Gtk.ResponseType.OK:
-            g=d.get_game(); g["id"]=len(self.games)+1; self.games.append(g); save_games(self.games); self.refresh()
+            g=d.get_game(); self.create_prefix(g); g["id"]=len(self.games)+1; self.games.append(g); save_games(self.games); self.refresh()
         d.destroy()
     def edit_game(self,*args):
         g=self.selected()
         if not g:return
         d=GameDialog(self,g); r=d.run()
-        if r==Gtk.ResponseType.OK: g.update(d.get_game()); save_games(self.games); self.refresh()
+        if r==Gtk.ResponseType.OK: g.update(d.get_game()); self.create_prefix(g); save_games(self.games); self.refresh()
         d.destroy()
     def delete_game(self,*args):
         g=self.selected()
@@ -598,6 +690,7 @@ class MainWindow(Gtk.Window):
         env=os.environ.copy()
         if prefix: env["WINEPREFIX"]=os.path.expanduser(prefix)
         try:
+            ensure_proton_prefix(cmd,prefix)   # recreate it if it has been deleted
             if g.get("debug"):
                 argv=terminal_command(cmd,prefix)
                 if not argv: raise RuntimeError(_("No supported terminal emulator found (tried: %s).") % ", ".join(t[0] for t in TERMINALS))
