@@ -28,8 +28,8 @@ sudo apt install python3 python3-gi gir1.2-gtk-3.0
 ## Install ##
 
 ```bash
-tar -xvf universal-game-launcher_linux_2.0.2.tar.gz
-cd universal-game-launcher_linux_2.0.2
+tar -xvf universal-game-launcher_linux_2.0.4.tar.gz
+cd universal-game-launcher_linux_2.0.4
 chmod +x install.sh
 ./install.sh
 ```
@@ -47,8 +47,8 @@ The settings are stored in `~/.config/ugl/settings.json`
 ## Uninstall ##
 
 ```bash
-tar -xvf universal-game-launcher_linux_2.0.2.tar.gz
-cd universal-game-launcher_linux_2.0.2
+tar -xvf universal-game-launcher_linux_2.0.4.tar.gz
+cd universal-game-launcher_linux_2.0.4
 chmod +x uninstall.sh
 ./uninstall.sh
 ```
@@ -82,7 +82,7 @@ sudo dpkg --add-architecture i386
 sudo apt update
 sudo apt install wget
 
-# Automatically detects os
+Automatically detects os
 . /etc/os-release
 BASE=https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4
 

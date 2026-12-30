@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Universal Game Launcher
-# Version 2.0.2
+# Version 2.0.4
 #
 # Copyright (C) 2026
 #
@@ -64,7 +64,7 @@ def N_(s): return s    # marks a string for extraction; translate it later with 
 # About information (shown in Tools > Options > About)
 # NOTE: replace the URLs below with the real ones of your project.
 APP_NAME="Universal Game Launcher"
-APP_VERSION="2.0.2"
+APP_VERSION="2.0.4"
 APP_DESCRIPTION=N_("Universal Game Launcher for Linux is a free and open-source game library. "
                      "The launcher allows you to group your Windows and Linux games into a graphic library "
                      "and launch them with the associated Wine configurations.")
@@ -121,6 +121,10 @@ def ensure_proton_prefix(cmd, prefix):
     if prefix and PROTON_RE.search(cmd):
         os.makedirs(os.path.expanduser(prefix), exist_ok=True)
 
+# "Steam game": Steam launches the game itself (own Proton and prefix, no WINEPREFIX)
+STEAM_RE=re.compile(r"\bsteam://rungameid/")
+STEAM_CMD="steam steam://rungameid/GAMEID"   # GAMEID is to be replaced by the Steam ID
+
 # Terminal emulators supported for "Debug mode": (executable, arguments placed before the command)
 TERMINALS=[
     ("gnome-terminal",["--"]),
@@ -155,9 +159,10 @@ def save_games(games):
 
 # Application options (Tools > Options)
 SETTINGS_FILE=os.path.join(APP_DIR,"settings.json")
-ZOOM_LEVELS=["75%","100%","125%"]
+ZOOM_LEVELS=["25%","50%","75%","100%","125%"]
 SORT_KEYS=["name","type","id"]   # same order as the sort combo entries
-ZOOM_NAMES={"75%":"small","100%":"medium","125%":"large"}
+ZOOM_NAMES={"25%":"tiny","50%":"mini","75%":"small","100%":"medium","125%":"large"}
+COVER_ONLY_ZOOMS=("tiny","mini")   # grid view: covers only, double-click to run
 DEFAULT_SCREEN_RECORDER="simplescreenrecorder"
 DEFAULT_SETTINGS={"zoom":"75%","command":DEFAULT_CMD,"prefix":"~/.wine","screen_recorder":DEFAULT_SCREEN_RECORDER}
 
@@ -238,10 +243,22 @@ class GameDialog(Gtk.Dialog):
         wine_prefixes=("",os.path.expanduser("~/.wine"),os.path.expanduser(getattr(parent,"settings",DEFAULT_SETTINGS)["prefix"]))
         if game and PROTON_RE.search(command) and os.path.expanduser(prefix).rstrip("/") not in wine_prefixes:
             self.proton_active=True   # existing GE-Proton game with its own prefix: keep it
-        self.sync_proton(self.entries["command"])   # moves a GE-Proton game away from ~/.wine
+        # Steam game: the command is replaced, the Wine prefix emptied and the other modes greyed out
+        grid.attach(Gtk.Label(label=_("Steam"),xalign=0),0,len(fields)+3,1,1)
+        self.steam_check=Gtk.CheckButton(label=_("Steam game"))
+        self.steam_check.set_tooltip_text(_("Launch the game through Steam. Replace GAMEID with the game's Steam ID"))
+        grid.attach(self.steam_check,1,len(fields)+3,1,1)
+        # what to give back when "Steam game" is unchecked (saved with the game)
+        saved=(game.get("before_steam") if game else None) or {}
+        self.command_before_steam=saved.get("command")
+        self.steam_backup=(saved.get("prefix"),saved.get("proton",False),saved.get("previous_prefix"),None)
+        self.steam_active=bool(saved) and bool(STEAM_RE.search(command))
+        self.entries["prefix"].set_sensitive(not self.steam_active)
+        self.sync_command(self.entries["command"])   # moves a GE-Proton game away from ~/.wine
         self.entries["name"].connect("changed",self.rename_prefix)
         self.proton_check.connect("toggled",self.toggle_proton)
-        self.entries["command"].connect("changed",self.sync_proton)
+        self.entries["command"].connect("changed",self.sync_command)
+        self.steam_check.connect("toggled",self.toggle_steam)
         self.show_all()
     def toggle_gamemode(self, check):
         entry=self.entries["command"]
@@ -259,13 +276,49 @@ class GameDialog(Gtk.Dialog):
         if enabled == bool(PROTON_RE.search(cmd)): return   # already up to date
         if enabled and not cmd.strip(): cmd=self.default_cmd
         entry.set_text(set_proton(cmd,enabled))
-    def sync_proton(self, entry):
+    def sync_command(self, entry):
         cmd=entry.get_text()
         active=bool(PROTON_RE.search(cmd))
         self.proton_check.set_active(active)
-        if cmd.strip(): self.update_proton_prefix(active)
+        steam=bool(STEAM_RE.search(cmd))
+        self.steam_check.set_active(steam)
+        if cmd.strip():
+            self.update_steam_prefix(steam)
+            if not steam: self.update_proton_prefix(active)
+        # Gamemode has no effect on a game started by Steam (still possible to uncheck it)
+        self.gamemode_check.set_sensitive(not steam or self.gamemode_check.get_active())
         # greyed out when the command has no "wine" to replace (native game, other launcher...)
         self.proton_check.set_sensitive(active or not cmd.strip() or bool(WINE_RE.search(cmd)))
+    def toggle_steam(self, check):
+        entry=self.entries["command"]
+        cmd=entry.get_text()
+        enabled=check.get_active()
+        if enabled == bool(STEAM_RE.search(cmd)): return   # already up to date
+        if enabled:
+            self.command_before_steam=cmd.strip()
+            entry.set_text(STEAM_CMD)
+            entry.grab_focus()   # GAMEID is selected: just type the ID
+            entry.select_region(STEAM_CMD.index("GAMEID"),-1)
+        else:
+            default=DEFAULT_CMD if STEAM_RE.search(self.default_cmd) else self.default_cmd
+            entry.set_text(self.command_before_steam or default)
+    def update_steam_prefix(self, steam):
+        if steam == self.steam_active: return
+        self.steam_active=steam
+        entry=self.entries["prefix"]
+        if steam:
+            # keep the whole prefix state (GE-Proton included) to give it back unchanged
+            self.steam_backup=(entry.get_text().strip(),self.proton_active,self.previous_prefix,self.auto_prefix)
+            self.proton_active=False
+            self.previous_prefix=self.auto_prefix=None
+            entry.set_text("")
+        else:
+            prefix,self.proton_active,self.previous_prefix,self.auto_prefix=self.steam_backup
+            if prefix is None:   # nothing was saved: default prefix
+                settings=getattr(self.get_transient_for(),"settings",DEFAULT_SETTINGS)
+                prefix=os.path.expanduser(settings["prefix"])
+            entry.set_text(prefix)
+        entry.set_sensitive(not steam)
     def update_proton_prefix(self, active):
         if active == self.proton_active: return
         self.proton_active=active
@@ -329,6 +382,11 @@ class GameDialog(Gtk.Dialog):
         proton=bool(PROTON_RE.search(g["command"]))
         if proton: g["command"]=HOME_WINEPREFIX_RE.sub("",g["command"])
         g["prefix_before_proton"]=self.previous_prefix if proton else None
+        g["before_steam"]=None
+        if STEAM_RE.search(g["command"]):
+            g["prefix"]=""
+            prefix,was_proton,previous,auto=self.steam_backup
+            g["before_steam"]={"command":self.command_before_steam,"prefix":prefix,"proton":was_proton,"previous_prefix":previous}
         return g
 
 # Options
@@ -507,7 +565,7 @@ class MainWindow(Gtk.Window):
         self.view_list=Gtk.Button(); self.view_list.set_image(Gtk.Image.new_from_icon_name("view-list",Gtk.IconSize.BUTTON)); self.view_list.set_tooltip_text(_("List view")); self.view_list.connect("clicked",lambda *_:self.set_view("list")); toolbar.pack_end(self.view_list,False,False,0)
         self.view_grid=Gtk.Button(); self.view_grid.set_image(Gtk.Image.new_from_icon_name("view-grid",Gtk.IconSize.BUTTON)); self.view_grid.set_tooltip_text(_("Grid view")); self.view_grid.connect("clicked",lambda *_:self.set_view("grid")); toolbar.pack_end(self.view_grid,False,False,0)
         self.zoom_combo=Gtk.ComboBoxText()
-        for x in ["75%","100%","125%"]: self.zoom_combo.append_text(x)
+        for x in ZOOM_LEVELS: self.zoom_combo.append_text(x)
         self.zoom_combo.set_active(ZOOM_LEVELS.index(self.settings["zoom"])); self.zoom_combo.set_tooltip_text(_("Item size")); self.zoom_combo.connect("changed",self.change_zoom); toolbar.pack_end(self.zoom_combo,False,False,0)
         self.search=Gtk.SearchEntry(); self.search.set_placeholder_text(_("Search…")); self.search.connect("search-changed",lambda *_:self.refresh()); toolbar.pack_end(self.search,False,False,0)
         self.combo=Gtk.ComboBoxText()
@@ -515,6 +573,9 @@ class MainWindow(Gtk.Window):
         self.combo.set_active(0); self.combo.set_tooltip_text(_("Sort games")); self.combo.connect("changed",self.change_sort); toolbar.pack_end(self.combo,False,False,0)
         self.list=Gtk.ListBox(); self.list.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.grid=Gtk.FlowBox(); self.grid.set_selection_mode(Gtk.SelectionMode.SINGLE); self.grid.set_max_children_per_line(6); self.grid.set_min_children_per_line(1); self.grid.set_row_spacing(4); self.grid.set_column_spacing(4); self.grid.set_margin_top(4); self.grid.set_margin_bottom(4); self.grid.set_margin_start(4); self.grid.set_margin_end(4)
+        # Activation on double-click (or Enter); a single click only selects
+        self.grid.set_activate_on_single_click(False)
+        self.grid.connect("child-activated",self.activate_cover)
         css=Gtk.CssProvider()
         css.load_from_data(b"""
         flowboxchild {
@@ -547,7 +608,13 @@ class MainWindow(Gtk.Window):
             self.zoom_combo.set_active(ZOOM_LEVELS.index(self.settings["zoom"]))
         d.destroy()
     def sizes(self):
-        return {"small":(90,130),"medium":(120,175),"large":(160,230)}[self.zoom]
+        # (list cover width, grid cover width); the list view does not go below 75%
+        return {"tiny":(90,44),"mini":(90,88),"small":(90,130),"medium":(120,175),"large":(160,230)}[self.zoom]
+    def cover_only(self):
+        return self.zoom in COVER_ONLY_ZOOMS
+    def activate_cover(self, grid, child):
+        # In the other zoom levels, games are started with the "Run" button
+        if self.cover_only(): self.launch(None,child.game)
     def load_cover(self, path, size):
         try:
             pb=GdkPixbuf.Pixbuf.new_from_file(os.path.expanduser(path))
@@ -568,6 +635,10 @@ class MainWindow(Gtk.Window):
         for r in self.list.get_children(): self.list.remove(r)
         for r in self.grid.get_children(): self.grid.remove(r)
         list_px, grid_px = self.sizes()
+        cover_only = self.cover_only()
+        # Small covers: as many per line as the window allows, rows packed at the top
+        self.grid.set_max_children_per_line(100 if cover_only else 6)
+        self.grid.set_valign(Gtk.Align.START if cover_only else Gtk.Align.FILL)
         q=self.search.get_text().lower()
         games=[g for g in self.games if q in g.get("name","").lower() or q in g.get("type","").lower()]
         games.sort(key=lambda g:g.get(self.sort_key,"").lower() if isinstance(g.get(self.sort_key,""),str) else g.get(self.sort_key,0))
@@ -644,9 +715,14 @@ class MainWindow(Gtk.Window):
                     frame=Gtk.Box()
                     frame.set_size_request(box_w, box_h)
                     img.set_from_icon_name("applications-games",Gtk.IconSize.DIALOG)
+                    if cover_only: img.set_pixel_size(min(48,box_w))
                     _center_add(frame,img)
                     box.pack_start(frame,False,False,0)
                     child.set_size_request(box_w+8,-1)
+                if cover_only:
+                    child.set_tooltip_text(g.get("name") or _("Untitled"))
+                    child.add(box); self.grid.add(child)
+                    continue
                 title=Gtk.Label(label=self.grid_title(g.get("name") or _("Untitled")),xalign=0.5)
                 title.set_line_wrap(False)
                 title.set_justify(Gtk.Justification.CENTER)
@@ -686,10 +762,12 @@ class MainWindow(Gtk.Window):
             self.refresh()
     def launch(self,button,g):
         cmd=g.get("command") or self.settings["command"]
-        prefix=g.get("prefix") or self.settings["prefix"]
+        steam=bool(STEAM_RE.search(cmd))
+        prefix="" if steam else g.get("prefix") or self.settings["prefix"]
         env=os.environ.copy()
         if prefix: env["WINEPREFIX"]=os.path.expanduser(prefix)
         try:
+            if "rungameid/GAMEID" in cmd: raise RuntimeError(_("Replace GAMEID in the command with the game's Steam ID."))
             ensure_proton_prefix(cmd,prefix)   # recreate it if it has been deleted
             if g.get("debug"):
                 argv=terminal_command(cmd,prefix)

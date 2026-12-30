@@ -1,5 +1,16 @@
 UNIVERSAL GAME LAUNCHER (UGL)
 
+2.0.4
+
+Add two new view modes ('25%' and '50%') in Gridview. In these views, only the covers are displayed (without a name or 'Run' button). Double-click the cover to start the game.
+
+
+2.0.3
+
+Add a field named “Steam Game"; if checked, the game command is updated to 'steam steam://rungameid/GAMEID'
+The Game ID can be found in the address game page (store.steampowered.com/app/620/… give 620).
+
+
 2.0.2
 
 Add a field named “Run with GE-Proton” to the GameDialog with a checkbox; if checked, the game command is updated to "wine GAME.exe" becomes "GAMEID=... PROTONPATH=GE-Proton umu-run GAME.exe".and The game is launched (run) with "umu-run" (require umu-launcher)
