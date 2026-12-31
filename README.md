@@ -26,8 +26,7 @@ The settings are stored in `~/.config/ugl/settings.json`
 ## Dependencies ##
 
 ```bash
-sudo apt update
-sudo apt install python3 python3-gi gir1.2-gtk-3.0
+python3 python3-gi gir1.2-gtk-3.0
 ```
 
 ## Install ##
