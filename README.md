@@ -3,13 +3,13 @@
 A graphical library that lets you organize your Windows and Linux games and launch them easily with their corresponding settings. The entries are fully customizable and support all types of extension. It provides quick access to several essential utilities for managing the Wine environment (requires WineHQ) or GE-Proton (requires umu-launcher) and for screen recording (requires SimpleScreenRecorder). Supports Debug mode and Game mode (require Feral GameMode).
 
 ### System ###
-Linux compatible GTK 3.24.38+ - Python 3.11.2+
+Linux compatible **GTK 3.24+** - **Python 3.11+**
 
 ### Distributions ###
 Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
 ## USE ##
-The launcher requires no installation to run.
+The launcher requires **no installation** to run.
 Unzip the archive and set the launcher.py file to be executable, then open the launcher using Python.
 
 Command-line launch commands:
