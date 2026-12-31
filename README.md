@@ -44,6 +44,7 @@ python3 launcher.py  # Open the launcher
 ### Data
 The entries are saved in `~/.config/ugl/games.json`
 The settings are stored in `~/.config/ugl/settings.json`
+You can use the install.sh file to create shortcuts
 
 ## Complementary features
 The launcher is designed to be used with the following components:
