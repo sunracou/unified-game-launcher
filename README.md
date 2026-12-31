@@ -46,7 +46,9 @@ The entries are saved in `~/.config/ugl/games.json`
 The settings are stored in `~/.config/ugl/settings.json`
 You can use the install.sh file to create shortcuts
 
-## Complementary features
+
+![image](https://www.linfire.fr/ugl/img/screenshot/ugl_add_a_game_1_dark.png)
+
 The launcher is designed to be used with the following components:
 
 ### WineHQ ###
