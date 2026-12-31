@@ -1,11 +1,19 @@
 UNIFIED GAME LAUNCHER (UGL)
 
+2.0.6
+
+New zoom scale : nano (33%), tiny (50%), small (66%)
+Correct new zoom scale covers proportion
+
+
 2.0.5
 
+Rename the launcher to Unified Game Launcher
 New options names, new tools names.
 Update French translation.
 Increase 25% zoom to 33% zoom.
 Update shortcut description.
+Zoom "33" and "50" are now available in ListView
 
 
 2.0.4

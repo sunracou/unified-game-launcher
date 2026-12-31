@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Unified Game Launcher
-# Version 2.0.5
+# Version 2.0.6
 #
 # Copyright (C) 2026
 #
@@ -26,7 +26,7 @@ from gi.repository import GLib
 APP_ID="ugl"
 ICON_NAME="ugl_icon_256"
 GLib.set_prgname(APP_ID)
-from gi.repository import Gtk, Gdk, Gio, GdkPixbuf
+from gi.repository import Gtk, Gdk, Gio, GdkPixbuf, Pango
 
 def _center_add(container, widget):
     """Remplace Gtk.Alignment.new(0.5,0.5,0,0) (déprécié) : centre le widget dans le conteneur."""
@@ -64,7 +64,7 @@ def N_(s): return s    # marks a string for extraction; translate it later with 
 # About information (shown in Tools > Options > About)
 # NOTE: replace the URLs below with the real ones of your project.
 APP_NAME="Unified Game Launcher"
-APP_VERSION="2.0.5"
+APP_VERSION="2.0.6"
 APP_DESCRIPTION=N_("A graphical interface that lets you organize your Windows and Linux games and easily launch them in dedicated environments with their corresponding settings.")
 APP_WEBSITE="https://github.com/sunracou/unified-game-launcher"
 APP_LICENSE_URL="https://www.gnu.org/licenses/gpl-3.0.html"
@@ -157,10 +157,10 @@ def save_games(games):
 
 # Application options (Tools > Options)
 SETTINGS_FILE=os.path.join(APP_DIR,"settings.json")
-ZOOM_LEVELS=["33%","50%","75%","100%","125%"]
+ZOOM_LEVELS=["33%","50%","66%","75%","100%","125%"]
 SORT_KEYS=["name","type","id"]   # same order as the sort combo entries
-ZOOM_NAMES={"33%":"tiny","50%":"mini","75%":"small","100%":"medium","125%":"large"}
-COVER_ONLY_ZOOMS=("tiny","mini")   # grid view: covers only, double-click to run
+ZOOM_NAMES={"33%":"nano","50%":"tiny","66%":"mini","75%":"small","100%":"medium","125%":"large"}
+COVER_ONLY_ZOOMS=("nano","tiny","mini")   # grid: covers only, double-click to run; list: compact rows
 DEFAULT_SCREEN_RECORDER="simplescreenrecorder"
 DEFAULT_SETTINGS={"zoom":"75%","command":DEFAULT_CMD,"prefix":"~/.wine","screen_recorder":DEFAULT_SCREEN_RECORDER}
 
@@ -606,8 +606,8 @@ class MainWindow(Gtk.Window):
             self.zoom_combo.set_active(ZOOM_LEVELS.index(self.settings["zoom"]))
         d.destroy()
     def sizes(self):
-        # (list cover width, grid cover width); the list view does not go below 75%
-        return {"tiny":(90,66),"mini":(90,88),"small":(90,130),"medium":(120,175),"large":(160,230)}[self.zoom]
+        # (list cover width, grid cover width)
+        return {"nano":(40,60),"tiny":(60,88),"mini":(80,115),"small":(90,130),"medium":(120,175),"large":(150,220)}[self.zoom]
     def cover_only(self):
         return self.zoom in COVER_ONLY_ZOOMS
     def activate_cover(self, grid, child):
@@ -643,7 +643,7 @@ class MainWindow(Gtk.Window):
         for g in games:
             if self.view_mode == "list":
                 row=Gtk.ListBoxRow(); row.game=g
-                h=Gtk.Box(spacing=12,margin=8)
+                h=Gtk.Box(spacing=12,margin=4 if cover_only else 8)
                 cover_w, cover_h = list_px, int(list_px * 1.45)
                 frame=Gtk.Box()
                 frame.set_size_request(cover_w, cover_h)
@@ -655,20 +655,29 @@ class MainWindow(Gtk.Window):
                     _center_add(frame,Gtk.Image.new_from_pixbuf(pb.scale_simple(nw,nh,GdkPixbuf.InterpType.BILINEAR)))
                 else:
                     img.set_from_icon_name("applications-games",Gtk.IconSize.DIALOG)
+                    if cover_only: img.set_pixel_size(min(48,cover_w))
                     _center_add(frame,img)
                 h.pack_start(frame,False,False,0)
 
-                info=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=4)
-                info.set_valign(Gtk.Align.FILL)
-                info.set_size_request(0,cover_h)
+                info=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=0 if cover_only else 4)
+                info.set_valign(Gtk.Align.CENTER if cover_only else Gtk.Align.FILL)
+                info.set_size_request(0,-1 if cover_only else cover_h)
                 info.pack_start(Gtk.Label(label=g.get("name") or _("Untitled"),xalign=0),False,False,0)
                 info.pack_start(Gtk.Label(label=g.get("type",""),xalign=0),False,False,0)
 
                 desc=Gtk.Label(label=g.get("comment",""),xalign=0)
-                desc.set_line_wrap(True)
                 desc.set_max_width_chars(60)
                 desc.set_valign(Gtk.Align.START)
-                info.pack_start(desc,True,True,0)
+                if cover_only:
+                    # Compact rows: comment on one truncated line at 50%, tooltip only at 33%
+                    comment=g.get("comment","")
+                    desc.set_text(" ".join(comment.split()))
+                    desc.set_ellipsize(Pango.EllipsizeMode.END)
+                    if comment: row.set_tooltip_text(comment)
+                    if self.zoom=="mini" and comment: info.pack_start(desc,False,False,0)
+                else:
+                    desc.set_line_wrap(True)
+                    info.pack_start(desc,True,True,0)
                 h.pack_start(info,True,True,8)
 
                 run_area=Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
