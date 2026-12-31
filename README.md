@@ -43,7 +43,7 @@ python3 launcher.py  # Ouvrir le lanceur
 The entries are saved in `~/.config/ugl/games.json`
 The settings are stored in `~/.config/ugl/settings.json`
 
-## Additional features ##
+## Complementary features
 
 ### WineHQ ###
 Debian/Ubuntu
