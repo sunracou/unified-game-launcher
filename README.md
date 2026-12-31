@@ -16,24 +16,31 @@ Designed to deliver a smooth gaming experience, no matter how complex your setup
 **GameMode Optimized:** Launch your games with pre-optimized settings to maximize performance and minimize latency.
 
 
-### System ###
-Linux compatible GTK 3.24.38 - Python 3.11.2
-
-### Distributions ###
+## Requirements
+Linux compatible GTK 3.24+ / Python 3.11+
 Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
-
-
-
-
-## Dependencies ##
-
+### Dependencies
 ```bash
-sudo apt update
-sudo apt install python3 python3-gi gir1.2-gtk-3.0
+python3 python3-gi gir1.2-gtk-3.0
 ```
 
-## Install ##
+## Launch
+
+The launcher does not require **any installation** to operate.
+
+Unzip the archive and allow the launcher.py file to be executed as a program, and then open the launcher with Python.
+
+Launch commands by terminal :
+```bash
+tar -xvf universal-game-launcher_Linux_v2.0.*.tar.gz &&  # Décompression de l'archive
+cd universal-game-launcher_Linux_v2.0.*/ &&  # Se rendre dans le dossier extrait
+chmod +x launcher.py &&  # Rendre le fichier éxécutable
+python3 launcher.py  # Ouvrir le lanceur
+```
+
+
+### Install
 
 ```bash
 tar -xvf unified-game-launcher_linux_2.0.5.tar.gz
