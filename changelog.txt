@@ -1,4 +1,4 @@
-UNIVERSAL GAME LAUNCHER (UGL)
+UNIFIED GAME LAUNCHER (UGL)
 
 2.0.5
 
@@ -66,7 +66,7 @@ Added "Check for updates" button
 
 1.9.6
 
-Rename the application to Universal Game Launcher
+Rename the application to Unified Game Launcher
 Updated config and save folder name to ugl
 New path are 
 "~/.config/ugl/"

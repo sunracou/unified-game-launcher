@@ -12,7 +12,7 @@ LANG_FR_LC_DIR="$HOME/.local/share/ugl/locale/fr/LC_MESSAGES"
 ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 DESKTOP_DIR="$HOME/.local/share/applications"
 
-printf '%s\n' '=== Install of Universal Game Launcher ==='
+printf '%s\n' '=== Install of Unified Game Launcher ==='
 printf '[1/6] Create the directories...\n'
 mkdir -p "$APP_DIR" "$LOCALE_DIR" "$LANG_FR_DIR" "$LANG_FR_LC_DIR" "$ICON_DIR" "$DESKTOP_DIR" "$BIN_DIR"
 
@@ -32,7 +32,7 @@ chmod +x "$BIN_DIR/ugl"
 printf '[4/6] Create the shortcut in the applications menu...\n'
 cat > "$DESKTOP_DIR/ugl.desktop" <<EOF2
 [Desktop Entry]
-Name=Universal Game Launcher
+Name=Unified Game Launcher
 Comment=GUI library and launcher for Windows and Linux games
 Exec="$BIN_DIR/ugl"
 Terminal=false

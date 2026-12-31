@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Universal Game Launcher
+# Unified Game Launcher
 # Version 2.0.5
 #
 # Copyright (C) 2026
@@ -63,13 +63,13 @@ def N_(s): return s    # marks a string for extraction; translate it later with 
 
 # About information (shown in Tools > Options > About)
 # NOTE: replace the URLs below with the real ones of your project.
-APP_NAME="Universal Game Launcher"
+APP_NAME="Unified Game Launcher"
 APP_VERSION="2.0.5"
 APP_DESCRIPTION=N_("A graphical interface that lets you organize your Windows and Linux games and easily launch them in dedicated environments with their corresponding settings.")
-APP_WEBSITE="https://github.com/sunracou/universal-game-launcher"
+APP_WEBSITE="https://github.com/sunracou/unified-game-launcher"
 APP_LICENSE_URL="https://www.gnu.org/licenses/gpl-3.0.html"
 APP_AUTHORS_URL="https://github.com/sunracou"
-APP_SUPPORT_URL="https://github.com/sunracou/universal-game-launcher/issues"
+APP_SUPPORT_URL="https://github.com/sunracou/unified-game-launcher/issues"
 # Expected answer of APP_UPDATE_URL: a JSON document such as {"version": "1.9.7"}
 APP_UPDATE_URL="https://www.linfire.fr/ugl/version/latest.json"
 

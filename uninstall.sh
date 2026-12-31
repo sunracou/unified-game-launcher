@@ -7,7 +7,7 @@ DESKTOP_FILE="$HOME/.local/share/applications/ugl.desktop"
 ICON_FILE="$HOME/.local/share/icons/hicolor/256x256/apps/ugl_icon_256.png"
 CONFIG_DIR="$HOME/.config/ugl"
 
-printf '%s\n' '=== Uninstalling Universal Game Launcher ==='
+printf '%s\n' '=== Uninstalling Unified Game Launcher ==='
 printf '[1/3] Removing the launcher...\n'
 rm -f "$BIN_FILE"
 
