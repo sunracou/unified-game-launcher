@@ -1,6 +1,6 @@
 # Unified Game Launcher
 
-A graphic library to organize your Windows and Linux games and easily launch them in dedicated and optimized environments.
+A lightweight graphic library to organize your Windows and Linux games and easily launch them in dedicated and optimized environments.
 Designed to deliver a smooth gaming experience, no matter how complex your setup is. It automatically adapts to your environment, whether it is Wine or GE-Proton.
 
 ### Compatibility and Flexibility
