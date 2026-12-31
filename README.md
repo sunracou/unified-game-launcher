@@ -39,35 +39,9 @@ chmod +x launcher.py &&  # Rendre le fichier éxécutable
 python3 launcher.py  # Ouvrir le lanceur
 ```
 
-
-### Install
-
-```bash
-tar -xvf unified-game-launcher_linux_2.0.5.tar.gz
-cd unified-game-launcher_linux_2.0.5
-chmod +x install.sh
-./install.sh
-```
-
-## Launch ##
-
-```bash
-~/.local/share/ugl/ugl
-```
-
-The data are saved in `~/.config/ugl/games.json`
+### Data
+The entries are saved in `~/.config/ugl/games.json`
 The settings are stored in `~/.config/ugl/settings.json`
-
-
-## Uninstall ##
-
-```bash
-tar -xvf unified-game-launcher_linux_2.0.5.tar.gz
-cd unified-game-launcher_linux_2.0.5
-chmod +x uninstall.sh
-./uninstall.sh
-```
-
 
 ## Additional features ##
 
