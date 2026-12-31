@@ -72,7 +72,7 @@ sudo dpkg --add-architecture i386
 sudo apt update
 sudo apt install wget
 
-Automatically detects os
+# Automatically detects os
 . /etc/os-release
 BASE=https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4
 
