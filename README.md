@@ -8,15 +8,20 @@ Linux compatible GTK 3.24.38+ - Python 3.11.2+
 ### Distributions ###
 Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
+## USE ##
+The launcher requires no installation to run
+Unzip the archive and set the launcher.py file to be executable, then open the launcher using Python.
 
+Command-line launch commands:
+```bash
+tar -xvf universal-game-launcher_Linux_v2.0.5.tar.gz &&  # Unzip the archive
+cd universal-game-launcher_Linux_v2.0.5 &&  # Navigate to the extracted folder
+chmod +x launcher.py &&  # Make the file executable
+python3 launcher.py  # Open the launcher
+```
 
-# Copyright (C) 2026 #
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or any later version.
-
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
+The data are saved in `~/.config/ugl/games.json`
+The settings are stored in `~/.config/ugl/settings.json`
 
 ## Dependencies ##
 
@@ -26,10 +31,9 @@ sudo apt install python3 python3-gi gir1.2-gtk-3.0
 ```
 
 ## Install ##
+You can use the installer to create shortcuts in the menus and copy the launcher.py file to your user folder ($HOME/.local/share/ugl/)
 
 ```bash
-tar -xvf universal-game-launcher_linux_2.0.5.tar.gz
-cd universal-game-launcher_linux_2.0.5
 chmod +x install.sh
 ./install.sh
 ```
@@ -40,19 +44,12 @@ chmod +x install.sh
 ~/.local/share/ugl/ugl
 ```
 
-The data are saved in `~/.config/ugl/games.json`
-The settings are stored in `~/.config/ugl/settings.json`
-
-
 ## Uninstall ##
 
 ```bash
-tar -xvf universal-game-launcher_linux_2.0.5.tar.gz
-cd universal-game-launcher_linux_2.0.5
 chmod +x uninstall.sh
 ./uninstall.sh
 ```
-
 
 ## Additional features ##
 
@@ -92,3 +89,11 @@ wget $BASE/umu-launcher_1.4.4-1_all_debian-$VERSION_ID.deb
 
 sudo apt install ./python3-umu-launcher_*.deb ./umu-launcher_*.deb
 ```
+
+## Copyright (C) 2026 ##
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
