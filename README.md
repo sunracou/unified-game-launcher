@@ -44,6 +44,7 @@ The entries are saved in `~/.config/ugl/games.json`
 The settings are stored in `~/.config/ugl/settings.json`
 
 ## Complementary features
+The launcher is designed to be used with the following components:
 
 ### WineHQ ###
 Debian/Ubuntu
