@@ -23,7 +23,7 @@ python3 launcher.py  # Open the launcher
 The data are saved in `~/.config/ugl/games.json`
 The settings are stored in `~/.config/ugl/settings.json`
 
-## Dependencies ##
+### Dependencies ###
 
 ```bash
 python3 python3-gi gir1.2-gtk-3.0
@@ -37,20 +37,21 @@ chmod +x install.sh
 ./install.sh
 ```
 
-## Launch ##
+### Launch ###
 
 ```bash
 ~/.local/share/ugl/ugl
 ```
 
-## Uninstall ##
+### Uninstall ###
 
 ```bash
 chmod +x uninstall.sh
 ./uninstall.sh
 ```
 
-## Additional features ##
+## Supplementary Components ##
+The launcher is designed to be used with the following components.
 
 ### WineHQ ###
 Debian/Ubuntu
@@ -64,13 +65,13 @@ Debian/Ubuntu
 sudo apt update && sudo apt install simplescreenrecorder
 ```
 
-### Feral GameMode ###
+### GameMode (Feral) ###
 Debian/Ubuntu
 ```bash
 sudo apt update && sudo apt install gamemode
 ```
 
-### GE-Proton (umu-launcher) ###
+### UMU-launcher (GE-Proton) ###
 Debian/Ubuntu
 ```bash
 # Enable 32-bit mode (required for many games)
