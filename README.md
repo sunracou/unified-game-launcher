@@ -33,8 +33,8 @@ Unzip the archive and allow the launcher.py file to be executed as a program, an
 
 Launch commands by terminal :
 ```bash
-tar -xvf universal-game-launcher_Linux_v2.0.*.tar.gz &&  # Décompression de l'archive
-cd universal-game-launcher_Linux_v2.0.*/ &&  # Se rendre dans le dossier extrait
+tar -xvf unified-game-launcher_Linux_v2.0.*.tar.gz &&  # Décompression de l'archive
+cd unified-game-launcher_Linux_v2.0.*/ &&  # Se rendre dans le dossier extrait
 chmod +x launcher.py &&  # Rendre le fichier éxécutable
 python3 launcher.py  # Ouvrir le lanceur
 ```
