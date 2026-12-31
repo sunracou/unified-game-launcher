@@ -33,7 +33,7 @@ printf '[4/6] Create the shortcut in the applications menu...\n'
 cat > "$DESKTOP_DIR/ugl.desktop" <<EOF2
 [Desktop Entry]
 Name=Universal Game Launcher
-Comment=Universal game launcher for Wine HQ
+Comment=GUI library and launcher for Windows and Linux games
 Exec="$BIN_DIR/ugl"
 Terminal=false
 Icon=$HOME/.local/share/icons/hicolor/256x256/apps/ugl_icon_256.png

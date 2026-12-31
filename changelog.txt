@@ -1,5 +1,13 @@
 UNIVERSAL GAME LAUNCHER (UGL)
 
+2.0.5
+
+New options names, new tools names.
+Update French translation.
+Increase 25% zoom to 33% zoom.
+Update shortcut description.
+
+
 2.0.4
 
 Add two new view modes ('25%' and '50%') in Gridview. In these views, only the covers are displayed (without a name or 'Run' button). Double-click the cover to start the game.

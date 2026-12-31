@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Universal Game Launcher
-# Version 2.0.4
+# Version 2.0.5
 #
 # Copyright (C) 2026
 #
@@ -64,10 +64,8 @@ def N_(s): return s    # marks a string for extraction; translate it later with 
 # About information (shown in Tools > Options > About)
 # NOTE: replace the URLs below with the real ones of your project.
 APP_NAME="Universal Game Launcher"
-APP_VERSION="2.0.4"
-APP_DESCRIPTION=N_("Universal Game Launcher for Linux is a free and open-source game library. "
-                     "The launcher allows you to group your Windows and Linux games into a graphic library "
-                     "and launch them with the associated Wine configurations.")
+APP_VERSION="2.0.5"
+APP_DESCRIPTION=N_("A graphical interface that lets you organize your Windows and Linux games and easily launch them in dedicated environments with their corresponding settings.")
 APP_WEBSITE="https://github.com/sunracou/universal-game-launcher"
 APP_LICENSE_URL="https://www.gnu.org/licenses/gpl-3.0.html"
 APP_AUTHORS_URL="https://github.com/sunracou"
@@ -159,9 +157,9 @@ def save_games(games):
 
 # Application options (Tools > Options)
 SETTINGS_FILE=os.path.join(APP_DIR,"settings.json")
-ZOOM_LEVELS=["25%","50%","75%","100%","125%"]
+ZOOM_LEVELS=["33%","50%","75%","100%","125%"]
 SORT_KEYS=["name","type","id"]   # same order as the sort combo entries
-ZOOM_NAMES={"25%":"tiny","50%":"mini","75%":"small","100%":"medium","125%":"large"}
+ZOOM_NAMES={"33%":"tiny","50%":"mini","75%":"small","100%":"medium","125%":"large"}
 COVER_ONLY_ZOOMS=("tiny","mini")   # grid view: covers only, double-click to run
 DEFAULT_SCREEN_RECORDER="simplescreenrecorder"
 DEFAULT_SETTINGS={"zoom":"75%","command":DEFAULT_CMD,"prefix":"~/.wine","screen_recorder":DEFAULT_SCREEN_RECORDER}
@@ -185,7 +183,7 @@ class GameDialog(Gtk.Dialog):
         self.add_buttons(Gtk.STOCK_CANCEL,Gtk.ResponseType.CANCEL,Gtk.STOCK_OK,Gtk.ResponseType.OK)
         box=self.get_content_area(); grid=Gtk.Grid(column_spacing=8,row_spacing=8,margin=12); box.add(grid)
         self.entries={}
-        fields=[("name",_("Name")),("type",_("Type")),("cover",_("Cover image")),("command",_("Command")),("prefix",_("Wine prefix")),("comment",_("Comment"))]
+        fields=[("name",_("Name")),("type",_("Type")),("cover",_("Cover")),("command",_("Command")),("prefix",_("Prefix")),("comment",_("Comment"))]
         for i,(key,label) in enumerate(fields):
             grid.attach(Gtk.Label(label=label,xalign=0),0,i,1,1)
             if key == "cover":
@@ -222,16 +220,16 @@ class GameDialog(Gtk.Dialog):
             self.entries["prefix"].set_text(os.path.expanduser(s["prefix"]))
         # Run with Gamemode: the checkbox state always mirrors the Command field
         self.default_cmd=getattr(parent,"settings",DEFAULT_SETTINGS)["command"]
-        grid.attach(Gtk.Label(label=_("Game mode"),xalign=0),0,len(fields)+1,1,1)
-        self.gamemode_check=Gtk.CheckButton(label=_("Run with Feral Gamemode"))
+        grid.attach(Gtk.Label(label=_("GameMode"),xalign=0),0,len(fields)+1,1,1)
+        self.gamemode_check=Gtk.CheckButton(label=_("Run with related system optimizations"))
         self.gamemode_check.set_tooltip_text(_("Run the command with « gamemoderun ». Requires Feral GameMode to be installed"))
         grid.attach(self.gamemode_check,1,len(fields)+1,1,1)
         self.gamemode_check.set_active(bool(GAMEMODE_RE.match(self.entries["command"].get_text())))
         self.gamemode_check.connect("toggled",self.toggle_gamemode)
         self.entries["command"].connect("changed",self.sync_gamemode)
         # Run with GE-Proton: same principle, for umu-run
-        grid.attach(Gtk.Label(label=_("GE-Proton"),xalign=0),0,len(fields)+2,1,1)
-        self.proton_check=Gtk.CheckButton(label=_("Run with GE-Proton"))
+        grid.attach(Gtk.Label(label=_("UMU-launcher"),xalign=0),0,len(fields)+2,1,1)
+        self.proton_check=Gtk.CheckButton(label=_("Run in GE-Proton environment"))
         self.proton_check.set_tooltip_text(_("Run the game with « umu-run » instead of « wine ». Requires umu-launcher to be installed"))
         grid.attach(self.proton_check,1,len(fields)+2,1,1)
         # prefix to restore when GE-Proton is unchecked (saved with the game)
@@ -244,8 +242,8 @@ class GameDialog(Gtk.Dialog):
         if game and PROTON_RE.search(command) and os.path.expanduser(prefix).rstrip("/") not in wine_prefixes:
             self.proton_active=True   # existing GE-Proton game with its own prefix: keep it
         # Steam game: the command is replaced, the Wine prefix emptied and the other modes greyed out
-        grid.attach(Gtk.Label(label=_("Steam"),xalign=0),0,len(fields)+3,1,1)
-        self.steam_check=Gtk.CheckButton(label=_("Steam game"))
+        grid.attach(Gtk.Label(label=_("Steam Game"),xalign=0),0,len(fields)+3,1,1)
+        self.steam_check=Gtk.CheckButton(label=_("Run the game from your Steam library"))
         self.steam_check.set_tooltip_text(_("Launch the game through Steam. Replace GAMEID with the game's Steam ID"))
         grid.attach(self.steam_check,1,len(fields)+3,1,1)
         # what to give back when "Steam game" is unchecked (saved with the game)
@@ -409,14 +407,14 @@ class OptionsDialog(Gtk.Dialog):
         self.cmd_entry.set_tooltip_text(_("Pre-filled when adding a game, and used for games that have no command"))
         grid.attach(self.cmd_entry,1,1,1,1)
 
-        grid.attach(Gtk.Label(label=_("Default Wine prefix"),xalign=0),0,2,1,1)
+        grid.attach(Gtk.Label(label=_("Default prefix"),xalign=0),0,2,1,1)
         row=Gtk.Box(spacing=6)
         self.prefix_entry=Gtk.Entry(); self.prefix_entry.set_hexpand(True)
         self.prefix_entry.set_text(settings.get("prefix",DEFAULT_SETTINGS["prefix"]))
-        self.prefix_entry.set_tooltip_text(_("Pre-filled when adding a game, and used for games that have no Wine prefix"))
+        self.prefix_entry.set_tooltip_text(_("Pre-filled when adding a game, and used for games that have no prefix"))
         row.pack_start(self.prefix_entry,True,True,0)
         browse=Gtk.Button(label=_("Browse…"))
-        browse.set_tooltip_text(_("Choose the default Wine prefix folder"))
+        browse.set_tooltip_text(_("Choose the default prefix folder"))
         browse.connect("clicked",self.choose_prefix)
         row.pack_start(browse,False,False,0)
         grid.attach(row,1,2,1,1)
@@ -492,7 +490,7 @@ class OptionsDialog(Gtk.Dialog):
         return False
     def choose_prefix(self,button):
         dialog=Gtk.FileChooserDialog(
-            title=_("Select the default Wine prefix"),
+            title=_("Select the default prefix"),
             parent=self,
             action=Gtk.FileChooserAction.SELECT_FOLDER
         )
@@ -517,7 +515,7 @@ class SettingsDialog(Gtk.Dialog):
         super().__init__(title=_("Tools"),transient_for=parent,flags=0)
         self.main_window=parent
         box=self.get_content_area(); box.set_margin_top(12); box.set_margin_bottom(12)
-        tools=[("Wine cfg","winecfg"),("Wine Tricks","winetricks"),(_("Wine Uninstaller"),"wine uninstaller"),(_("Registry"),"wine regedit"),(_("File Explorer"),"wine explorer"),(_("Task Manager"),"wine taskmgr"),(_("Screen Recorder"),None)]   # None: command taken from Options > Default screen recorder
+        tools=[("Winecfg","winecfg"),("Winetricks","winetricks"),(_("Add/Remove"),"wine uninstaller"),(_("Registry Editor"),"wine regedit"),(_("File Explorer"),"wine explorer"),(_("Task Manager"),"wine taskmgr"),(_("Screen Recorder"),None)]   # None: command taken from Options > Default screen recorder
         for label,cmd in tools:
             b=Gtk.Button(label=label); b.set_margin_start(12); b.set_margin_end(12); b.connect("clicked",self.run_tool,cmd); box.pack_start(b,False,False,3)
         box.pack_start(Gtk.Separator(),False,False,6)
@@ -609,7 +607,7 @@ class MainWindow(Gtk.Window):
         d.destroy()
     def sizes(self):
         # (list cover width, grid cover width); the list view does not go below 75%
-        return {"tiny":(90,44),"mini":(90,88),"small":(90,130),"medium":(120,175),"large":(160,230)}[self.zoom]
+        return {"tiny":(90,66),"mini":(90,88),"small":(90,130),"medium":(120,175),"large":(160,230)}[self.zoom]
     def cover_only(self):
         return self.zoom in COVER_ONLY_ZOOMS
     def activate_cover(self, grid, child):
