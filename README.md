@@ -49,6 +49,7 @@ You can use the install.sh file to create shortcuts
 
 ![image](https://www.linfire.fr/ugl/img/screenshot/ugl_add_a_game_1_dark.png)
 
+## Supplementary Features
 The launcher is designed to be used with the following components:
 
 ### WineHQ ###
