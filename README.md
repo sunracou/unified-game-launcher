@@ -17,7 +17,7 @@ Designed to deliver a smooth gaming experience, no matter how complex your setup
 
 
 ## Requirements
-Linux compatible GTK 3.24+ / Python 3.11+
+Linux compatible GTK 3.24+ | Python 3.11+ |
 Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
 ### Dependencies
