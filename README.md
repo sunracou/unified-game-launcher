@@ -1,6 +1,20 @@
-# Unified Game Launcher #
+# Unified Game Launcher
 
-A graphical library that lets you organize your Windows and Linux games and launch them easily with their corresponding settings. The entries are fully customizable. It provides quick access to several essential utilities for managing the Wine environment (requires WineHQ) or GE-Proton (requires umu-launcher) and for screen recording (requires SimpleScreenRecorder). Supports Debug mode and Game mode (require Feral GameMode).
+A graphic library to organize your Windows and Linux games and easily launch them in dedicated and optimized environments.
+Designed to deliver a smooth gaming experience, no matter how complex your setup is. It automatically adapts to your environment, whether it is Wine or GE-Proton.
+
+### Compatibility and Flexibility
+**Automatic Detection:** Launcher inputs are updated instantly by analyzing the path of the executable and the environment (Wine/GE-Proton), guaranteeing you full compatibility without tedious configuration.
+
+**Extended Support:** All types of file extensions are supported, ensuring comprehensive support for your game library.
+
+### A Complete Ecosystem
+**Centralized Tools Menu:** Access in one click a suite of essential utilities to manage your Wine environment and make high-quality video captures.
+
+**Advanced Debugging Mode:** Follow each step of launching your game directly from the terminal for an accurate diagnosis.
+
+**GameMode Optimized:** Launch your games with pre-optimized settings to maximize performance and minimize latency.
+
 
 ### System ###
 Linux compatible GTK 3.24.38 - Python 3.11.2
@@ -10,13 +24,7 @@ Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
 
 
-# Copyright (C) 2026 #
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or any later version.
-
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 ## Dependencies ##
 
@@ -62,19 +70,19 @@ Debian/Ubuntu
 sudo apt update && sudo apt install --install-recommends winehq-stable
 ```
 
-### SimpleScreenRecorder ###
+### SimpleScreenRecorder
 Debian/Ubuntu
 ```bash
 sudo apt update && sudo apt install simplescreenrecorder
 ```
 
-### Feral GameMode ###
+### Feral GameMode
 Debian/Ubuntu
 ```bash
 sudo apt update && sudo apt install gamemode
 ```
 
-### GE-Proton (umu-launcher) ###
+### GE-Proton (umu-launcher)
 Debian/Ubuntu
 ```bash
 # Enable 32-bit mode (required for many games)
@@ -92,3 +100,11 @@ wget $BASE/umu-launcher_1.4.4-1_all_debian-$VERSION_ID.deb
 
 sudo apt install ./python3-umu-launcher_*.deb ./umu-launcher_*.deb
 ```
+
+## Copyright (C) 2026
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
