@@ -3,6 +3,8 @@
 A lightweight graphic library to organize your Windows and Linux games and easily launch them in dedicated and optimized environments.
 Designed to deliver a smooth gaming experience, no matter how complex your setup is. It automatically adapts to your environment, whether it is Wine or GE-Proton.
 
+![image](https://www.linfire.fr/ugl/img/screenshot/ugl_preview_1_dark.jpeg)
+
 ### Compatibility and Flexibility
 **Automatic Detection:** Launcher inputs are updated instantly by analyzing the path of the executable and the environment (Wine/GE-Proton), guaranteeing you full compatibility without tedious configuration.
 
