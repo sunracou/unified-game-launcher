@@ -1,4 +1,4 @@
-# Universal Game Launcher #
+# unified-game-launcher #
 GUI library that lets you organize your Windows and Linux games and launch them easily with their corresponding settings. The entries are fully customizable and support all types of extension. It provides quick access to several essential utilities for managing the Wine environment (requires WineHQ) or GE-Proton (requires umu-launcher) and for screen recording (requires SimpleScreenRecorder). Supports Debug mode and Game mode (require Feral GameMode).
 
 ### System ###
@@ -13,8 +13,8 @@ Unzip the archive and set the launcher.py file to be executable, then open the l
 
 Command-line launch commands:
 ```bash
-tar -xvf universal-game-launcher_Linux_v2.0.5.tar.gz &&  # Unzip the archive
-cd universal-game-launcher_Linux_v2.0.5 &&  # Navigate to the extracted folder
+tar -xvf unified-game-launcher_Linux_v2.0.5.tar.gz &&  # Unzip the archive
+cd unified-game-launcher_Linux_v2.0.5 &&  # Navigate to the extracted folder
 chmod +x launcher.py &&  # Make the file executable
 python3 launcher.py  # Open the launcher
 ```
