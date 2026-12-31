@@ -9,7 +9,7 @@ Linux compatible GTK 3.24.38+ - Python 3.11.2+
 Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
 ## USE ##
-The launcher requires no installation to run
+The launcher requires no installation to run.
 Unzip the archive and set the launcher.py file to be executable, then open the launcher using Python.
 
 Command-line launch commands:
