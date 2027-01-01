@@ -76,14 +76,14 @@ sudo apt update && sudo apt install gamemode
 ```
 
 ### GE-Proton (umu-launcher)
-Debian/Ubuntu
+Debian
 ```bash
 # Enable 32-bit mode (required for many games)
 sudo dpkg --add-architecture i386
 sudo apt update
 sudo apt install wget
 
-# Automatically detects os
+# Automatically detects Debian 12 / 13
 . /etc/os-release
 BASE=https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4
 
