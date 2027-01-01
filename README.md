@@ -69,13 +69,13 @@ Debian 12/13 - Ubuntu 24/26
 sudo apt update && sudo apt install simplescreenrecorder
 ```
 
-### Feral GameMode
+### GameMode (Feral)
 Debian 12/13 - Ubuntu 24/26
 ```bash
 sudo apt update && sudo apt install gamemode
 ```
 
-### GE-Proton (umu-launcher)
+### UMU-launcher (GE-Proton)
 Debian 12/13 - Ubuntu 24/26
 
 Source: https://github.com/Open-Wine-Components/umu-launcher/releases
