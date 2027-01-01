@@ -33,7 +33,7 @@ The launcher does **not require any installation** to operate.
 
 Extract the archive and allow the launcher.py file to be executed as a program, and then open the launcher with Python.
 
-Launch commands by terminal :
+Launch command by terminal :
 ```bash
 tar -xvf unified-game-launcher_Linux_v2.0.*.tar.gz &&  # Extract the archive
 cd unified-game-launcher_Linux_v2.0.*/ &&  # Go to the extracted folder
@@ -43,7 +43,9 @@ python3 launcher.py  # Open the launcher
 
 ### Data
 The entries are saved in `~/.config/ugl/games.json`
+
 The settings are stored in `~/.config/ugl/settings.json`
+
 You can use the install.sh file to create shortcuts
 
 
