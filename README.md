@@ -27,7 +27,11 @@ Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
 ### Dependencies
 ```bash
-python3 python3-gi gir1.2-gtk-3.0
+python3 python3-gi gir1.2-gtk-3.0  # Debian, Ubuntu, Linux Mint
+python python-gobject gtk3  # ArchLinux
+python3 python3-gobject python3-gobject-Gdk typelib-1_0-Gtk-3_0  # openSUSE
+python3 python3-gobject gtk3  # Fedora
+
 ```
 
 ## Launch
