@@ -25,15 +25,6 @@ Designed to provide a smooth gaming experience, regardless of the complexity of 
 Linux compatible **GTK 3** | **Python 3.11** |
 Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
-### Dependencies
-```bash
-python3 python3-gi gir1.2-gtk-3.0  # Debian, Ubuntu, Linux Mint
-python python-gobject gtk3  # ArchLinux
-python3 python3-gobject python3-gobject-Gdk typelib-1_0-Gtk-3_0  # openSUSE
-python3 python3-gobject gtk3  # Fedora
-
-```
-
 ## Launch
 
 The launcher does **not require any installation** to run.
@@ -52,6 +43,13 @@ python3 launcher.py  # Open the launcher
 - The entries are saved in `~/.config/ugl/games.json`
 - The settings are stored in `~/.config/ugl/settings.json`
 - You can use the install.sh file to create menu shortcuts
+
+
+### Dependencies
+- Debian, Ubuntu, Linux Mint `python3 python3-gi gir1.2-gtk-3.0`
+- ArchLinux `python python-gobject gtk3`
+- openSUSE `python3 python3-gobject python3-gobject-Gdk typelib-1_0-Gtk-3_0`
+- Fedora `python3 python3-gobject gtk3`
 
 
 ## Supplementary Features
