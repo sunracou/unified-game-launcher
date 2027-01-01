@@ -77,6 +77,7 @@ sudo apt update && sudo apt install gamemode
 
 ### GE-Proton (umu-launcher)
 Debian 12/13 - Ubuntu 24/26
+
 Source: https://github.com/Open-Wine-Components/umu-launcher/releases
 ```bash
 sudo apt install ./python3-umu-launcher_*.deb ./umu-launcher_*.deb
