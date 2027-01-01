@@ -19,7 +19,7 @@ Designed to deliver a smooth gaming experience, no matter how complex your setup
 
 
 ## Requirements
-Linux compatible **GTK 3.24+** | **Python 3.11+** |
+Linux compatible **GTK 3** | **Python 3.11** |
 Debian - Ubuntu - Linux Mint - Arch Linux - Fedora - openSUSE
 
 ### Dependencies
@@ -31,7 +31,7 @@ python3 python3-gi gir1.2-gtk-3.0
 
 The launcher does not require **any installation** to operate.
 
-Unzip the archive and allow the launcher.py file to be executed as a program, and then open the launcher with Python.
+Extract the archive and allow the launcher.py file to be executed as a program, and then open the launcher with Python.
 
 Launch commands by terminal :
 ```bash
