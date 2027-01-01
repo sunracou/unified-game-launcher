@@ -1,22 +1,25 @@
 # Unified Game Launcher
 
-A lightweight GUI library to organize your Windows and Linux games and easily launch them in dedicated and optimized environments.
-Designed to deliver a smooth gaming experience, no matter how complex your setup is. It automatically adapts to your environment, whether it is Wine or GE-Proton.
+A lightweight GUI library that lets you organize your favorite games and launch them easily in dedicated, optimized environments.
+Designed to provide a smooth gaming experience, regardless of the complexity of your setup. It automatically adapts to your environment, whether it's WineHQ or GE-Proton. It supports GameMode, UMU-launcher, and Steam games.
 
 <img src="https://www.linfire.fr/ugl/img/screenshot/ugl_preview_1_dark.jpeg" alt="Preview of the launcher" width="45%"> <img src="https://www.linfire.fr/ugl/img/screenshot/ugl_preview_2_light.jpeg" alt="Preview of the launcher" width="45%">
 
 ### Compatibility and Flexibility
-**Automatic Detection:** Launcher inputs are updated instantly by analyzing the path of the executable and the environment (Wine/GE-Proton), guaranteeing you full compatibility without tedious configuration.
+**Automatic Detection:** Launcher inputs are updated instantly based on the executable's path and the environment, ensuring full compatibility without any tedious configuration.
 
-**Extended Support:** All types of file extensions are supported, ensuring comprehensive support for your game library.
+**Extended Support:** All file extension types are supported; launch commands are fully customizable, ensuring full support for any executable or third-party launcher.
 
 ### A Complete Ecosystem
 **Centralized Tools Menu:** Access in one click a suite of essential utilities to manage your Wine environment and make high-quality video captures.
 
-**Advanced Debugging Mode:** Follow each step of launching your game directly from the terminal for an accurate diagnosis.
+**Debugging Mode:** Follow each step of launching your game directly from the terminal for an accurate diagnosis.
 
-**GameMode Optimized:** Launch your games with pre-optimized settings to maximize performance and minimize latency.
+**GameMode:** Launch your games with dedicated system resources to optimize their performance and minimize latency.
 
+**UMU-launcher:** Switches to the GE-Proton environment instead of Wine to benefit from Proton optimizations.
+
+**Steam Games:** Add your Steam games using their game IDs.
 
 ## Requirements
 Linux compatible **GTK 3** | **Python 3.11** |
