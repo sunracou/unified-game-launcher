@@ -11,7 +11,7 @@ Designed to provide a smooth gaming experience, regardless of the complexity of 
 **Extended Support:** All file extension types are supported; launch commands are fully customizable, ensuring full support for any executable or third-party launcher.
 
 ### A Complete Ecosystem
-**Centralized Tools Menu:** Access in one click a suite of essential utilities to manage your Wine environment and make high-quality video captures.
+**Centralized Tools:** Access in one click a suite of essential utilities to manage your Wine environment and make high-quality video captures.
 
 **Debugging Mode:** Follow each step of launching your game directly from the terminal for an accurate diagnosis.
 
