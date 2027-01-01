@@ -6,7 +6,7 @@ Designed to provide a smooth gaming experience, regardless of the complexity of 
 <img src="https://www.linfire.fr/ugl/img/screenshot/ugl_preview_1_dark.jpeg" alt="Preview of the launcher" width="45%"> <img src="https://www.linfire.fr/ugl/img/screenshot/ugl_preview_2_light.jpeg" alt="Preview of the launcher" width="45%">
 
 ### Compatibility and Flexibility
-**Automatic Detection:** Launcher inputs are updated instantly based on the executable's path and the environment, ensuring full compatibility without any tedious configuration.
+**Automatic filling:** Launcher inputs are updated instantly based on the executable's path and the selected environment, ensuring full compatibility without any tedious configuration.
 
 **Extended Support:** All file extension types are supported; launch commands are fully customizable, ensuring full support for any executable or third-party launcher.
 
