@@ -76,28 +76,10 @@ sudo apt update && sudo apt install gamemode
 ```
 
 ### GE-Proton (umu-launcher)
-Debian 12/13
+Debian 12/13 - Ubuntu 24/26
 Source: https://github.com/Open-Wine-Components/umu-launcher/releases
 ```bash
 sudo apt install ./python3-umu-launcher_*.deb ./umu-launcher_*.deb
-```
-Ubuntu 24/26
-```Bash
-# Enable 32-bit mode (required for many games)
-sudo dpkg --add-architecture i386
-sudo add-apt-repository -y universe
-sudo apt update
-sudo apt install wget
-
-# Automatically detects Ubuntu codename
-. /etc/os-release
-BASE=https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4
-
-cd /tmp
-wget $BASE/python3-umu-launcher_1.4.4-1_amd64_ubuntu-$UBUNTU_CODENAME.deb
-wget $BASE/umu-launcher_1.4.4-1_all_ubuntu-$UBUNTU_CODENAME.deb
-
-sudo apt install ./python3-umu-launcher_*ubuntu*.deb ./umu-launcher_*ubuntu*.deb
 ```
 
 ## Copyright (C) 2026
