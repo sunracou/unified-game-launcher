@@ -32,7 +32,7 @@ python3 python3-gi gir1.2-gtk-3.0
 
 ## Launch
 
-The launcher does **not require any installation** to operate.
+The launcher does **not require any installation** to run.
 
 Extract the archive and allow the launcher.py file to be executed as a program, and then open the launcher with Python.
 
