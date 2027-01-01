@@ -1,7 +1,7 @@
 # Unified Game Launcher
 
 A lightweight GUI library that lets you organize your favorite games and launch them easily in dedicated, optimized environments.
-Designed to provide a smooth gaming experience, regardless of the complexity of your setup. It automatically adapts to your environment, whether it's WineHQ or GE-Proton. It supports GameMode, UMU-launcher, and Steam games.
+Designed to provide a smooth gaming experience, regardless of the complexity of your setup. It automatically adapts to your environment, whether you use Steam, WineHQ, UMU-launcher (GE-Proton), GameMode, or other tools.
 
 <img src="https://www.linfire.fr/ugl/img/screenshot/ugl_preview_1_dark.jpeg" alt="Preview of the launcher" width="45%"> <img src="https://www.linfire.fr/ugl/img/screenshot/ugl_preview_2_light.jpeg" alt="Preview of the launcher" width="45%">
 
